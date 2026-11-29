@@ -12,7 +12,6 @@
 html,body{margin:0;background:transparent}
 body{font-family:Lato,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);font-size:16px;line-height:1.4}
 .k{background:var(--bg);border-radius:14px;padding:18px 14px 16px;max-width:760px;margin:0 auto}
-.k h2{font:700 22px/1.25 Merriweather,Georgia,serif;color:var(--green);margin:0 0 4px;text-align:center}
 .sub{margin:0 0 14px;text-align:center;color:var(--muted);font-size:14px}
 .tabs{display:flex;gap:6px;justify-content:center;margin:0 0 14px;flex-wrap:wrap}
 .tabs button{font:700 14px Lato,system-ui,sans-serif;border:1.5px solid var(--green);background:transparent;color:var(--green);padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
@@ -53,7 +52,6 @@ body{font-family:Lato,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--
 </head>
 <body>
 <div class="k" id="k">
-  <h2 id="title"></h2>
   <p class="sub" id="sub"></p>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div id="stale" class="stale" hidden></div>
@@ -82,7 +80,7 @@ var CABINS={
  "dom-w-lesie":{pl:"Dom w lesie",de:"Haus im Wald",plIn:"w Domu w lesie",deFor:"das Haus im Wald"}
 };
 var T={
- pl:{title:"Sprawdź wolny termin",subOne:"Zaznacz dzień przyjazdu i wyjazdu.",free:"wolne",busy:"zajęte",sel:"Twój wybór",
+ pl:{subOne:"Zaznacz dzień przyjazdu i wyjazdu.",free:"wolne",busy:"zajęte",sel:"Twój wybór",
   pick:"Wybierz dzień przyjazdu",pickEnd:"Teraz wybierz dzień wyjazdu",cta:"Zapytaj o termin",
   note:"Termin potwierdzimy na WhatsAppie. Odpowiadamy zwykle w ciągu kilku godzin.",disc:"Rezerwacja bezpośrednia = rabat",
   conflict:"W tym terminie są zajęte dni. Wybierz inne daty.",stale:"Kalendarz może być nieaktualny. Termin zawsze potwierdzimy na WhatsAppie.",
@@ -92,7 +90,7 @@ var T={
   nights:function(n){return n+(n==1?" noc":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?" noce":" nocy"))},
   range:function(a,b,n,c){return "<b>"+a+" – "+b+"</b> · "+n+" · "+c},
   msg:function(c,a,b){return "Dzień dobry, pytam o wolny termin "+c.plIn+" od "+a+" do "+b+"."}},
- de:{title:"Freien Termin prüfen",subOne:"Wählen Sie An- und Abreisetag.",free:"frei",busy:"belegt",sel:"Ihre Auswahl",
+ de:{subOne:"Wählen Sie An- und Abreisetag.",free:"frei",busy:"belegt",sel:"Ihre Auswahl",
   pick:"Bitte Anreisetag wählen",pickEnd:"Jetzt den Abreisetag wählen",cta:"Termin anfragen",
   note:"Den Termin bestätigen wir per WhatsApp. Wir antworten meist innerhalb weniger Stunden.",disc:"Direktbuchung = Rabatt",
   conflict:"In diesem Zeitraum sind Tage belegt. Bitte wählen Sie andere Daten.",stale:"Der Kalender ist möglicherweise nicht aktuell. Wir bestätigen den Termin immer per WhatsApp.",
@@ -138,7 +136,6 @@ function renderTabs(){
     b.onclick=function(){cabin=k;start=end=null;render()};el.appendChild(b)});
 }
 function render(){
-  $("title").textContent=t.title;
   $("sub").textContent=single?CABINS[single][lang]+" · "+t.subOne:t.subOne;
   document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.getAttribute("data-t")]});
   $("note").textContent=t.note;$("disc").innerHTML="<span>"+t.disc+"</span>";
