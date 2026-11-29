@@ -1,0 +1,13 @@
+ical_urls_PRIVATE.txt
+*.png
+home.html
+wyspa.html
+ical_urls_PRIVATE.txt
+*.png
+*.jpg
+*.log
+home.html
+wyspa.html
+shot.py
+EMBED_SNIPPETS.html
+__pycache__/

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kalendarz dostępności – Domki w Dolinie Śmigiel</title>
+<link rel="stylesheet" href="https://gfonts.jwwb.nl/css?display=fallback&family=Lato%3A400%2C700%7CMerriweather%3A400%2C700">
+<style>
+:root{--green:#1F3A2E;--accent:#C0692B;--bg:#F7F2EA;--ink:#2b2b2b;--muted:#8a8578;--line:#e4dccd;--range:#ecd5c0}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font-family:Lato,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);font-size:16px;line-height:1.4}
+.k{background:var(--bg);border-radius:14px;padding:18px 14px 16px;max-width:760px;margin:0 auto}
+.k h2{font:700 22px/1.25 Merriweather,Georgia,serif;color:var(--green);margin:0 0 4px;text-align:center}
+.sub{margin:0 0 14px;text-align:center;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:0 0 14px;flex-wrap:wrap}
+.tabs button{font:700 14px Lato,system-ui,sans-serif;border:1.5px solid var(--green);background:transparent;color:var(--green);padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--green);color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.nav button{width:44px;height:44px;border:0;background:#fff;border-radius:50%;color:var(--green);font-size:20px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.nav button:disabled{opacity:.3;cursor:default}
+.months{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:640px){.months{grid-template-columns:1fr 1fr;gap:26px}}
+.m h3{font:700 16px Lato,sans-serif;color:var(--green);text-align:center;margin:0 0 8px;text-transform:capitalize}
+.nav .ttl{font:700 16px Lato,sans-serif;color:var(--green)}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dow{font-size:12px;color:var(--muted);text-align:center;padding:4px 0;font-weight:700}
+.d{aspect-ratio:1/1;max-height:50px;display:flex;align-items:center;justify-content:center;border:0;background:#fff;border-radius:8px;font:400 15px Lato,sans-serif;color:var(--green);cursor:pointer;padding:0;position:relative}
+.d.e{background:transparent;cursor:default}
+.d.past{color:#c4bdae;background:transparent;cursor:default}
+.d.busy{background:repeating-linear-gradient(135deg,#efe9dd 0 5px,#e6dfd0 5px 10px);color:#a9a190;text-decoration:line-through;cursor:not-allowed}
+.d.busy.out{cursor:pointer}              /* dzień zajęty, ale można w nim wyjechać */
+.d.busy.out{background:linear-gradient(135deg,#fff 0 50%,#e6dfd0 50% 100%);color:var(--green);text-decoration:none}
+.d.inr{background:var(--range);border-radius:0}
+.d.sel{background:var(--accent);color:#fff;font-weight:700;border-radius:8px}
+.d:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.leg{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--muted);margin:14px 0 4px;flex-wrap:wrap}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;background:#fff;border:1px solid var(--line)}
+.leg i.b{background:repeating-linear-gradient(135deg,#efe9dd 0 3px,#ddd5c4 3px 6px)}
+.leg i.s{background:var(--accent);border-color:var(--accent)}
+.sum{min-height:44px;text-align:center;margin:12px 0 10px;font-size:15px;color:var(--green)}
+.sum b{font-weight:700}
+.sum.err{color:#9b3b1e}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;background:var(--accent);color:#fff;font:700 16px Lato,sans-serif;padding:14px 18px;min-height:50px;cursor:pointer;text-decoration:none}
+.cta[aria-disabled=true]{background:#d9c5b4;pointer-events:none}
+.cta svg{width:20px;height:20px;fill:currentColor}
+.note{margin:12px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.disc{margin:10px 0 0;text-align:center;font-size:13.5px;color:var(--green)}
+.disc span{border-top:1px solid var(--line);padding-top:8px;display:inline-block}
+.stale{background:#fff5e0;border-radius:8px;padding:8px 10px;font-size:13px;color:#7a5a1a;margin:0 0 12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="k" id="k">
+  <h2 id="title"></h2>
+  <p class="sub" id="sub"></p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="stale" class="stale" hidden></div>
+  <div class="nav"><button id="prev" aria-label="Poprzedni miesiąc">‹</button><span></span><button id="next" aria-label="Następny miesiąc">›</button></div>
+  <div class="months" id="months"></div>
+  <div class="leg"><span><i></i><span data-t="free"></span></span><span><i class="b"></i><span data-t="busy"></span></span><span><i class="s"></i><span data-t="sel"></span></span></div>
+  <div class="sum" id="sum" aria-live="polite"></div>
+  <a class="cta" id="cta" aria-disabled="true" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 .9-2.3c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.3z"/></svg>
+    <span id="ctat"></span>
+  </a>
+  <p class="note" id="note"></p>
+  <p class="disc" id="disc"></p>
+</div>
+<script>
+(function(){
+"use strict";
+/* ========= KONFIGURACJA ========= */
+var WA="48603179489";                 // numer z istniejących przycisków WhatsApp na stronie (nie jest wyświetlany)
+var DATA_URL="data/busy.json";          // generowany przez GitHub Action z iCal
+var STALE_DAYS=3;                       // po ilu dniach bez synchronizacji pokazać ostrzeżenie
+var MAX_MONTHS=18;
+var CABINS={
+ wyspa:{pl:"Wyspa",de:"Die Insel",plIn:"na Wyspie",deFor:"die Insel"},
+ stajnia:{pl:"Stajnia",de:"Der Stall",plIn:"w Stajni",deFor:"den Stall"},
+ "dom-w-lesie":{pl:"Dom w lesie",de:"Haus im Wald",plIn:"w Domu w lesie",deFor:"das Haus im Wald"}
+};
+var T={
+ pl:{title:"Sprawdź wolny termin",subOne:"Zaznacz dzień przyjazdu i wyjazdu.",free:"wolne",busy:"zajęte",sel:"Twój wybór",
+  pick:"Wybierz dzień przyjazdu",pickEnd:"Teraz wybierz dzień wyjazdu",cta:"Zapytaj o termin",
+  note:"Termin potwierdzimy na WhatsAppie. Odpowiadamy zwykle w ciągu kilku godzin.",disc:"Rezerwacja bezpośrednia = rabat",
+  conflict:"W tym terminie są zajęte dni. Wybierz inne daty.",stale:"Kalendarz może być nieaktualny. Termin zawsze potwierdzimy na WhatsAppie.",
+  none:"Nie udało się wczytać zajętych terminów. Wybierz daty, a my sprawdzimy dostępność.",
+  mon:["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"],
+  dow:["Pn","Wt","Śr","Cz","Pt","So","Nd"],prev:"Poprzedni miesiąc",next:"Następny miesiąc",
+  nights:function(n){return n+(n==1?" noc":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?" noce":" nocy"))},
+  range:function(a,b,n,c){return "<b>"+a+" – "+b+"</b> · "+n+" · "+c},
+  msg:function(c,a,b){return "Dzień dobry, pytam o wolny termin "+c.plIn+" od "+a+" do "+b+"."}},
+ de:{title:"Freien Termin prüfen",subOne:"Wählen Sie An- und Abreisetag.",free:"frei",busy:"belegt",sel:"Ihre Auswahl",
+  pick:"Bitte Anreisetag wählen",pickEnd:"Jetzt den Abreisetag wählen",cta:"Termin anfragen",
+  note:"Den Termin bestätigen wir per WhatsApp. Wir antworten meist innerhalb weniger Stunden.",disc:"Direktbuchung = Rabatt",
+  conflict:"In diesem Zeitraum sind Tage belegt. Bitte wählen Sie andere Daten.",stale:"Der Kalender ist möglicherweise nicht aktuell. Wir bestätigen den Termin immer per WhatsApp.",
+  none:"Die Belegung konnte nicht geladen werden. Wählen Sie Ihre Daten, wir prüfen die Verfügbarkeit.",
+  mon:["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],
+  dow:["Mo","Di","Mi","Do","Fr","Sa","So"],prev:"Vorheriger Monat",next:"Nächster Monat",
+  nights:function(n){return n+(n==1?" Nacht":" Nächte")},
+  range:function(a,b,n,c){return "<b>"+a+" – "+b+"</b> · "+n+" · "+c},
+  msg:function(c,a,b){return "Guten Tag, ich interessiere mich für "+c.deFor+" vom "+a+" bis "+b+". Ist dieser Zeitraum frei?"}}
+};
+/* ========= PARAMETRY: ?cabin=wyspa|stajnia|dom-w-lesie|all  &lang=pl|de ========= */
+var q=new URLSearchParams(location.search);
+var lang=q.get("lang")==="de"?"de":"pl", t=T[lang];
+var keys=Object.keys(CABINS);
+var param=q.get("cabin")||"all";
+var single=CABINS[param]?param:null;
+var cabin=single||keys[0];
+document.documentElement.lang=lang;
+var $=function(i){return document.getElementById(i)};
+var busy={},updated=null,loadFailed=false;
+var start=null,end=null;
+var today=new Date();today.setHours(12,0,0,0);
+var base=new Date(today.getFullYear(),today.getMonth(),1);
+var offset=0;
+/* ========= POMOCNICZE ========= */
+function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function fmt(s){var p=s.split("-");return p[2]+"."+p[1]+"."+p[0]}
+function addDays(s,n){var p=s.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n,12);return iso(d)}
+function busyNights(c){ // zbiór nocy zajętych: [od, do) – "do" wyłączone, tak jak w iCal
+  if(busy[c+"_set"])return busy[c+"_set"];
+  var set={};(busy[c]||[]).forEach(function(r){for(var d=r[0],n=0;d<r[1]&&n<800;d=addDays(d,1),n++)set[d]=1});
+  return busy[c+"_set"]=set;
+}
+function rangeFree(c,a,b){var s=busyNights(c);for(var d=a;d<b;d=addDays(d,1))if(s[d])return false;return true}
+function visibleMonths(){return window.innerWidth>=640?2:1}
+function post(){try{parent.postMessage({kalH:document.documentElement.scrollHeight,kalId:q.get("id")||""},"*")}catch(e){}}
+/* ========= RENDER ========= */
+function renderTabs(){
+  var el=$("tabs");el.innerHTML="";
+  if(single){el.style.display="none";return}
+  keys.forEach(function(k){var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",k===cabin);b.textContent=CABINS[k][lang];
+    b.onclick=function(){cabin=k;start=end=null;render()};el.appendChild(b)});
+}
+function render(){
+  $("title").textContent=t.title;
+  $("sub").textContent=single?CABINS[single][lang]+" · "+t.subOne:t.subOne;
+  document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.getAttribute("data-t")]});
+  $("note").textContent=t.note;$("disc").innerHTML="<span>"+t.disc+"</span>";
+  $("prev").setAttribute("aria-label",t.prev);$("next").setAttribute("aria-label",t.next);
+  renderTabs();
+  var st=$("stale");
+  if(loadFailed){st.textContent=t.none;st.hidden=false}
+  else if(updated&&(Date.now()-new Date(updated+"T12:00:00").getTime())>STALE_DAYS*864e5){st.textContent=t.stale;st.hidden=false}
+  else st.hidden=true;
+  var nm=visibleMonths(),box=$("months");box.innerHTML="";
+  var s=busyNights(cabin),ts=iso(today),first=null;
+  for(var m=0;m<nm;m++){
+    var d0=new Date(base.getFullYear(),base.getMonth()+offset+m,1);if(!first)first=d0;
+    var wrap=document.createElement("div");wrap.className="m";
+    var h=document.createElement("h3");h.textContent=t.mon[d0.getMonth()]+" "+d0.getFullYear();wrap.appendChild(h);
+    var g=document.createElement("div");g.className="g";
+    t.dow.forEach(function(x){var c=document.createElement("div");c.className="dow";c.textContent=x;g.appendChild(c)});
+    var lead=(d0.getDay()+6)%7;for(var i=0;i<lead;i++){var e=document.createElement("div");e.className="d e";g.appendChild(e)}
+    var dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();
+    for(var day=1;day<=dim;day++){
+      var ds=iso(new Date(d0.getFullYear(),d0.getMonth(),day,12));
+      var b=document.createElement("button");b.type="button";b.textContent=day;b.className="d";b.setAttribute("data-d",ds);
+      var past=ds<ts,isBusy=!!s[ds];
+      if(past){b.classList.add("past");b.disabled=true}
+      else if(isBusy){b.classList.add("busy");
+        b.setAttribute("aria-label",fmt(ds)+" – "+t.busy);
+        if(start&&!end&&ds>start&&rangeFree(cabin,start,ds)){b.classList.add("out");b.title=""}
+        else b.disabled=true;}
+      if(start&&ds===start)b.classList.add("sel");
+      if(end&&ds===end)b.classList.add("sel");
+      if(start&&end&&ds>start&&ds<end)b.classList.add("inr");
+      g.appendChild(b);
+    }
+    wrap.appendChild(g);box.appendChild(wrap);
+  }
+  var minOff=0,maxOff=MAX_MONTHS-nm;
+  $("prev").disabled=offset<=minOff;$("next").disabled=offset>=maxOff;
+  summary();post();
+}
+function summary(){
+  var sum=$("sum"),cta=$("cta");sum.className="sum";
+  var c=CABINS[cabin];
+  if(!start){sum.textContent=t.pick;cta.setAttribute("aria-disabled","true");cta.removeAttribute("href");return}
+  if(!end){sum.innerHTML="<b>"+fmt(start)+"</b> → "+t.pickEnd;cta.setAttribute("aria-disabled","true");cta.removeAttribute("href");return}
+  var n=Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/864e5);
+  sum.innerHTML=t.range(fmt(start),fmt(end),t.nights(n),c[lang]);
+  var text=t.msg(c,fmt(start),fmt(end));
+  cta.href="https://wa.me/"+WA+"?text="+encodeURIComponent(text);cta.removeAttribute("aria-disabled");
+}
+$("ctat").textContent=t.cta;
+/* ========= ZDARZENIA ========= */
+$("months").addEventListener("click",function(e){
+  var b=e.target.closest(".d[data-d]");if(!b||b.disabled)return;var ds=b.getAttribute("data-d");
+  var s=busyNights(cabin);
+  if(!start||end||ds<=start){ // nowy start; w dniu zajętym nie można zaczynać
+    if(s[ds]){return}
+    start=ds;end=null;
+  }else{
+    if(!rangeFree(cabin,start,ds)){$("sum").textContent=t.conflict;$("sum").className="sum err";return}
+    end=ds;
+  }
+  render();
+});
+$("prev").onclick=function(){if(offset>0){offset--;render()}};
+$("next").onclick=function(){offset++;render()};
+var lastNm=visibleMonths();window.addEventListener("resize",function(){var n=visibleMonths();if(n!==lastNm){lastNm=n;render()}else post()});
+/* ========= DANE ========= */
+fetch(DATA_URL+"?t="+Math.floor(Date.now()/600000),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(j){updated=j.updated||null;Object.keys(j.cabins||{}).forEach(function(k){busy[k]=j.cabins[k];delete busy[k+"_set"]})})
+ .catch(function(){loadFailed=true}).then(render);
+render();
+})();
+</script>
+</body>
+</html>

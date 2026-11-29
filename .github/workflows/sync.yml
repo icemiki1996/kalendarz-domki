@@ -1,0 +1,36 @@
+name: Synchronizacja kalendarza
+on:
+  schedule:
+    - cron: "17 */2 * * *"     # co 2 godziny
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobierz iCal i zbuduj busy.json
+        env:
+          ICAL_WYSPA: ${{ secrets.ICAL_WYSPA }}
+          ICAL_STAJNIA: ${{ secrets.ICAL_STAJNIA }}
+          ICAL_DOM_W_LESIE: ${{ secrets.ICAL_DOM_W_LESIE }}
+        run: python3 scripts/sync_ical.py
+      - name: Zapisz zmiany (też codzienny "keepalive", żeby GitHub nie wyłączył harmonogramu)
+        run: |
+          git config user.name "kalendarz-bot"; git config user.email "bot@users.noreply.github.com"
+          git add site/data/busy.json
+          if ! git diff --cached --quiet; then git commit -m "busy.json $(date -u +%F)" && git push; fi
+  deploy:
+    needs: sync
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write, contents: read}
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: d
+        uses: actions/deploy-pages@v4
